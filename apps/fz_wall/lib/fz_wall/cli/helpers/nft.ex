@@ -85,31 +85,39 @@ defmodule FzWall.CLI.Helpers.Nft do
   Deletes a nft set
   """
   def delete_set(name) do
-    exec!("""
-      #{nft()} 'delete set inet #{@table_name} #{name}'
-    """)
+    exec!([nft(), "delete", "set", "inet", @table_name, name])
   end
 
   @doc """
   Sets up firezone table.
   """
   def setup_table do
-    exec!("#{nft()} create table inet #{@table_name}")
+    exec!([nft(), "create", "table", "inet", @table_name])
   end
 
   @doc """
   Sets up firezone chains.
   """
   def setup_chains do
-    exec!(
-      "#{nft()} 'add chain inet #{@table_name} #{@main_chain} " <>
-        "{ type filter hook forward priority 0 ; policy accept ; }'"
-    )
+    exec!([
+      nft(),
+      "add",
+      "chain",
+      "inet",
+      @table_name,
+      @main_chain,
+      "{ type filter hook forward priority 0 ; policy accept ; }"
+    ])
 
-    exec!(
-      "#{nft()} 'add chain inet #{@table_name} postrouting " <>
-        "{ type nat hook postrouting priority 100 ; }'"
-    )
+    exec!([
+      nft(),
+      "add",
+      "chain",
+      "inet",
+      @table_name,
+      "postrouting",
+      "{ type nat hook postrouting priority 100 ; }"
+    ])
 
     setup_masquerade()
   end
@@ -118,14 +126,14 @@ defmodule FzWall.CLI.Helpers.Nft do
   Adds a regular nftable chain(not base)
   """
   def add_chain(chain_name) do
-    exec!("#{nft()} 'add chain inet #{@table_name} #{chain_name}'")
+    exec!([nft(), "add", "chain", "inet", @table_name, chain_name])
   end
 
   @doc """
   Deletes a regular nftable chain(not base)
   """
   def delete_chain(chain_name) do
-    exec!("#{nft()} 'delete chain inet #{@table_name} #{chain_name}'")
+    exec!([nft(), "delete", "chain", "inet", @table_name, chain_name])
   end
 
   defp setup_masquerade do
@@ -142,10 +150,21 @@ defmodule FzWall.CLI.Helpers.Nft do
     File.ls!("/sys/class/net/")
     |> Enum.reject(&skip_masquerade_for_interface?/1)
     |> Enum.map(fn int ->
-      exec!(
-        "#{nft()} 'add rule inet #{@table_name} postrouting oifname " <>
-          "#{int} meta nfproto #{proto} masquerade persistent'"
-      )
+      exec!([
+        nft(),
+        "add",
+        "rule",
+        "inet",
+        @table_name,
+        "postrouting",
+        "oifname",
+        int,
+        "meta",
+        "nfproto",
+        to_string(proto),
+        "masquerade",
+        "persistent"
+      ])
     end)
   end
 
@@ -242,27 +261,27 @@ defmodule FzWall.CLI.Helpers.Nft do
   end
 
   defp insert_rule(chain, rule_str) do
-    exec!("""
-      #{nft()} 'insert rule inet #{@table_name} #{chain} #{rule_str}'
-    """)
+    exec!([nft(), "insert", "rule", "inet", @table_name, chain, rule_str])
   end
 
   defp delete_elem_exec(set, elem) do
-    exec!("""
-      #{nft()} 'delete element inet #{@table_name} #{set} { #{elem} }'
-    """)
+    exec!([nft(), "delete", "element", "inet", @table_name, set, "{ #{elem} }"])
   end
 
   defp add_set(name, type) do
-    exec!("""
-      #{nft()} 'add set inet #{@table_name} #{name} { type #{type} ; flags interval ; }'
-    """)
+    exec!([
+      nft(),
+      "add",
+      "set",
+      "inet",
+      @table_name,
+      name,
+      "{ type #{type} ; flags interval ; }"
+    ])
   end
 
   defp add_elem_exec(set, elem) do
-    exec!("""
-      #{nft()} 'add element inet #{@table_name} #{set} { #{elem} }'
-    """)
+    exec!([nft(), "add", "element", "inet", @table_name, set, "{ #{elem} }"])
   end
 
   def get_elem(ip) do

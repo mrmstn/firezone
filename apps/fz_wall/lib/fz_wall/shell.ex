@@ -1,8 +1,13 @@
 defmodule FzWall.Shell do
   require Logger
 
-  def bash(cmd) do
+  def bash(cmd) when is_binary(cmd) do
     System.cmd("/bin/sh", ["-c", cmd], stderr_to_stdout: true)
+  end
+
+  def bash(args) when is_list(args) do
+    {exe, args} = List.pop_at(args, 0)
+    System.cmd(exe, args, stderr_to_stdout: true)
   end
 
   def exec(cmd, opts) when is_list(opts) do
