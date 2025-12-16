@@ -49,8 +49,8 @@ defmodule Firezone.MixProject do
       {:sobelow, "~> 0.12", only: [:dev, :test]},
 
       # Formatter doesn't track dependencies of children applications
-      {:phoenix, "~> 1.8.1"},
-      {:phoenix_live_view, "~> 1.1.8"},
+      {:phoenix, "~> 1.8.3"},
+      {:phoenix_live_view, "~> 1.1.19"},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:floki, "~> 0.38.0"}
     ]
